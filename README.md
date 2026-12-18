@@ -10,250 +10,92 @@ license: mit
 
 # Usecase ML
 
-This repository contains five machine learning projects inspired by engineering work from Uber, Stripe, Instacart, NVIDIA, and Dropbox.
+Builds five synthetic machine learning projects modeled on large technology company use cases.
 
-The data is synthetic. Nothing here is copied from any company system. Each project creates its own data, trains a model, saves metrics, and writes model artifacts. The goal is to make the work easy to run, easy to review, and easy to explain in interviews.
+**Status:** Working prototype | **Stack:** Python, Gradio, scikit learn | **Run:** `python app.py`
 
-This project is written for a developer with about four years of machine learning experience. It shows practical thinking around data generation, feature design, model training, evaluation, and deployment readiness.
+[Core Capabilities](#core-capabilities) · [Projects](#projects) · [Quickstart](#quickstart) · [Project Structure](#project-structure)
+
+Each project creates synthetic data, trains a model, saves metrics, and writes model artifacts. Nothing here is copied from any company system, and the company names label the problem shape rather than a real internal system.
+
+A Gradio app lets a visitor pick a project and a synthetic row count, then run it and view summary visuals. The same projects can run from the command line through a shared runner.
+
+## Core Capabilities
+
+* **Synthetic data**: Every project generates its own dataset, so the repo needs no private or downloaded data.
+* **Shared runner**: One command runs the project set and writes artifacts to a chosen output folder.
+* **Metrics and artifacts**: Projects save metrics as JSON plus model files and sample outputs for review.
+* **Interactive demo**: The Gradio interface runs a selected project with a slider for generated rows.
+* **Smoke test**: A pytest smoke test runs four of the five projects on small inputs and checks artifacts and metrics.
 
 ## Projects
 
-### Uber ETA Prediction
+### Uber arrival time prediction
 
-![Uber project image](assets/company_logos/uber.jpeg)
+Predicts ride arrival time from trip distance, city, traffic, weather, airport trips, driver supply, and time patterns. Outputs include the synthetic training table, a model file, and metrics, with a feature schema and a golden prediction check for serving consistency.
 
-File: `src/industrial_ml_projects/projects/uber.py`
+### Stripe fraud ring detection
 
-This project predicts ride arrival time using trip distance, city, traffic, weather, airport trips, driver supply, and time based patterns.
+Finds connected groups of merchant accounts that reuse signals such as bank accounts, devices, IP ranges, email domains, and merchant categories. Pair similarity features feed a supervised model, and high confidence pairs form a graph whose connected components are saved for analyst review.
 
-Why it matters:
+### Instacart item availability
 
-People care about arrival time being accurate. A small error can change pickup planning, pricing, dispatch, and customer trust.
+Predicts whether a shopper will find an item, using category, retailer, region, inventory age, basket size, promotion status, and recent found rate. Segment level threshold logic and a saved threshold config let the operating point change without retraining.
 
-What the project shows:
+### NVIDIA graph fraud detection
 
-* Synthetic ride data generation
-* Tabular regression model training
-* Feature schema saved with the model
-* Golden prediction check for serving consistency
-* Feature importance for model review
+Combines transaction features with graph features from shared accounts, cards, and devices, including degree, PageRank, and clustering. The project reports ranking style fraud metrics and saves graph metadata with the model results.
 
-Main outputs:
+### Dropbox search relevance
 
-* `synthetic_eta_training.csv`
-* `model.joblib`
-* `metrics.json`
+Trains a search relevance model from a small set of human style labels and a larger set of teacher labels over synthetic query and document pairs. Ranking quality is scored with NDCG, and a labeling policy file is saved with the outputs.
 
-### Stripe Fraud Ring Detection
+## Quickstart
 
-![Stripe project image](assets/company_logos/stripe.jpeg)
-
-File: `src/industrial_ml_projects/projects/stripe.py`
-
-This project finds connected groups of suspicious merchant accounts that reuse signals like bank accounts, devices, IP ranges, email domains, and merchant categories.
-
-Why it matters:
-
-Fraud often does not happen through one account. It happens through groups of accounts that look separate at first glance but share hidden patterns.
-
-What the project shows:
-
-* Synthetic merchant account data
-* Pair based similarity features
-* Supervised model for account similarity
-* Graph construction from high confidence account pairs
-* Connected component discovery for analyst review
-
-Main outputs:
-
-* `synthetic_accounts.csv`
-* `synthetic_pair_training.csv`
-* `detected_clusters_sample.json`
-* `model.joblib`
-* `metrics.json`
-
-### Instacart Item Availability
-
-![Instacart project image](assets/company_logos/instacart.png)
-
-File: `src/industrial_ml_projects/projects/instacart.py`
-
-This project predicts whether an item will actually be found by a shopper. It uses signals such as category, retailer, region, inventory age, basket size, promotion status, and recent found rate.
-
-Why it matters:
-
-If a grocery app shows items that are often unavailable, customers lose trust. If it hides too many items, customers lose choice. The model helps balance both sides.
-
-What the project shows:
-
-* Synthetic grocery availability data
-* Availability classifier training
-* Segment level threshold logic
-* Product decision metrics such as selection rate and found rate
-* A threshold config that can be adjusted without retraining the model
-
-Main outputs:
-
-* `synthetic_item_availability.csv`
-* `threshold_config.json`
-* `model.joblib`
-* `metrics.json`
-
-### NVIDIA Graph Fraud Detection
-
-![NVIDIA project image](assets/company_logos/nvidia.jpg)
-
-File: `src/industrial_ml_projects/projects/nvidia.py`
-
-This project detects fraud in financial transactions by combining normal transaction features with graph features from shared accounts, cards, and devices.
-
-Why it matters:
-
-Fraud patterns are often easier to spot in a network than in a single row of data. Shared devices and cards can reveal risk that a plain table may miss.
-
-What the project shows:
-
-* Synthetic transaction graph creation
-* Graph features such as degree, PageRank, and clustering
-* Fraud model trained on transaction and graph signals
-* Fraud metrics such as ROC AUC and average precision
-* Graph metadata saved with model results
-
-Main outputs:
-
-* `synthetic_graph_fraud_features.csv`
-* `model.joblib`
-* `metrics.json`
-
-### Dropbox Search Relevance
-
-![Dropbox project image](assets/company_logos/dropbox.jpeg)
-
-File: `src/industrial_ml_projects/projects/dropbox.py`
-
-This project trains a search relevance model using a small set of human style labels and a larger set of teacher labels. It simulates how human review and model assisted labeling can improve search quality.
-
-Why it matters:
-
-Search is only useful when the best documents rise to the top. Human labels are valuable but expensive, so a careful teacher label workflow can help scale training data.
-
-What the project shows:
-
-* Synthetic query and document generation
-* Human style labels on a relevance scale
-* Teacher label generation
-* Ranking model training
-* NDCG evaluation for search quality
-
-Main outputs:
-
-* `synthetic_query_doc_labels.csv`
-* `labeling_policy.json`
-* `model.joblib`
-* `metrics.json`
-
-## Folder Structure
-
-```text
-industrial_ml_projects/
-├── README.md
-├── app.py
-├── assets/company_logos/
-├── requirements.txt
-├── pyproject.toml
-├── Makefile
-├── src/industrial_ml_projects/
-│   ├── common.py
-│   ├── run_all.py
-│   └── projects/
-│       ├── uber.py
-│       ├── stripe.py
-│       ├── instacart.py
-│       ├── nvidia.py
-│       └── dropbox.py
-└── tests/
-    └── test_smoke.py
-```
-
-Generated model files and data files go into `artifacts/`. That folder is ignored by Git because it can be recreated at any time.
-
-## Run Locally
+Create an environment, install the dependencies, and install the package in editable form:
 
 ```bash
-cd "industrial_ml_projects"
 python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
+```
+
+Run the full project set or start the demo:
+
+```bash
 python -m industrial_ml_projects.run_all --output-dir artifacts --rows 8000
+python app.py
 ```
 
-Run tests:
+Run the smoke test with `python -m pytest tests -q` after installing pytest. Generated artifacts land in the output folder and can be recreated at any time.
 
-```bash
-pip install pytest
-python -m pytest tests -q
-```
-
-## Push To GitHub
-
-Use this repository:
+## Project Structure
 
 ```text
-https://github.com/data-geek-astronomy/usecase_ml
+app.py                                  Gradio demo interface
+src/industrial_ml_projects/
+  common.py                             Shared helpers
+  run_all.py                            Command line runner for all projects
+  projects/uber.py                      Arrival time prediction
+  projects/stripe.py                    Fraud ring detection
+  projects/instacart.py                 Item availability prediction
+  projects/nvidia.py                    Graph fraud detection
+  projects/dropbox.py                   Search relevance ranking
+assets/company_logos/                   Project images for the demo
+tests/test_smoke.py                     Smoke test for four projects
+pyproject.toml                          Package metadata and dependencies
+requirements.txt                        Pinned demo dependencies
+Makefile                                Setup, run, test, and clean targets
 ```
 
-Commands:
+## Limits And Next Steps
 
-```bash
-cd "/Users/aravindkumar/Research agent/industrial_ml_projects"
-git add .
-git commit -m "Rename projects by company and improve README"
-git remote set-url origin https://github.com/data-geek-astronomy/usecase_ml.git
-git push origin main
-```
+* **Synthetic only**: Metrics describe generated data with known patterns, not production traffic or real fraud rates.
+* **Smoke coverage**: The test covers four projects, so the graph fraud project still needs a smoke case.
+* **Next step**: Add a results table from one recorded full run so readers can compare projects without rerunning everything.
 
-If `origin` does not exist yet:
+Built by Aravind Kumar. More systems at github.com/stack-overflow-survivor
 
-```bash
-git remote add origin https://github.com/data-geek-astronomy/usecase_ml.git
-git push -u origin main
-```
-
-## Push To Hugging Face Space
-
-Use this Space:
-
-```text
-https://huggingface.co/spaces/Darkweb007/Usecase_ML
-```
-
-Commands:
-
-```bash
-cd "/Users/aravindkumar/Research agent/industrial_ml_projects"
-git add .
-git commit -m "Update Hugging Face Space files"
-git remote set-url hf https://huggingface.co/spaces/Darkweb007/Usecase_ML
-git push hf main
-```
-
-If `hf` does not exist yet:
-
-```bash
-git remote add hf https://huggingface.co/spaces/Darkweb007/Usecase_ML
-git push -u hf main
-```
-
-## References
-
-Uber Engineering: [Productionizing Distributed XGBoost to Train Deep Tree Models with Large Data Sets at Uber](https://www.uber.com/us/en/blog/productionizing-distributed-xgboost/)
-
-Stripe: [Similarity clustering to catch fraud rings](https://stripe.com/blog/similarity-clustering)
-
-Instacart: [Instacart item availability architecture](https://company.instacart.com/tech-innovation/instacarts-item-availability-architecture-solving-for-scale-and-consistency)
-
-NVIDIA Developer: [Fraud detection with graph neural networks](https://developer.nvidia.com/blog/supercharging-fraud-detection-in-financial-services-with-graph-neural-networks/)
-
-Dropbox Tech: [Improving search relevance with LLM assisted human labeling](https://dropbox.tech/machine-learning/llm-human-labeling-improving-search-relevance-dropbox-dash)
+Part of a public AI engineering portfolio covering serving, agents, retrieval, and evaluation.
